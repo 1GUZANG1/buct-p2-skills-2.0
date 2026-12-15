@@ -1,0 +1,12 @@
+{
+  "_comment": "Formatting rules for adapt_template.py. Fill from the case template/format requirements.",
+  "font_family": "Arial",
+  "title_size": 28,
+  "body_size": 16,
+  "caption_size": 10,
+  "min_size": 9,
+  "colors": {"primary": "0072B2", "text": "1a1a1a", "footer": "808080"},
+  "content_margin_in": 0.55,
+  "footer_text": "Group meeting 2026",
+  "page_numbers": true
+}

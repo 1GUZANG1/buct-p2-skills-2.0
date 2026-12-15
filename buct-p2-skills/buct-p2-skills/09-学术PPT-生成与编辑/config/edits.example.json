@@ -1,0 +1,14 @@
+{
+  "_comment": "Edit operation schema for edit_deck.py. Supported types: replace_text, set_title, set_bullets, set_notes, replace_image, add_slide, delete_slide, duplicate_slide, reorder.",
+  "operations": [
+    {"type": "replace_text", "old": "3.2%", "new": "3.4%", "slide": 2},
+    {"type": "set_title", "slide": 3, "text": "Revised results"},
+    {"type": "set_bullets", "slide": 3, "bullets": ["Updated point A", "Updated point B"]},
+    {"type": "set_notes", "slide": 3, "text": "explain what changed and why"},
+    {"type": "replace_image", "slide": 1, "shape_name": "Picture 1", "file": "figures/fig2.png"},
+    {"type": "add_slide", "layout": 1, "title": "Backup detail", "bullets": ["appendix point"], "notes": "backup"},
+    {"type": "duplicate_slide", "slide": 0, "after": 1},
+    {"type": "delete_slide", "slide": 4},
+    {"type": "reorder", "order": [0, 1, 3, 2]}
+  ]
+}

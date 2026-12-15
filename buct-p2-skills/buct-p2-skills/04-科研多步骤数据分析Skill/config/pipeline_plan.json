@@ -1,0 +1,17 @@
+{
+  "_comment": "Optional explicit pipeline plan. Only fill what the case states; each stage records the plan it actually used.",
+  "table": "iris",
+  "group": "species",
+  "outcomes": ["sepal_length", "petal_length"],
+  "alpha": 0.05,
+  "corrections": true,
+  "figure": {
+    "chart": "box",
+    "x": "species",
+    "y": "petal_length",
+    "y_unit": null,
+    "dpi": 300,
+    "width_in": 6.5,
+    "height_in": 4.2
+  }
+}
