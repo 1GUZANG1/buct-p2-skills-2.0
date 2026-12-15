@@ -1,0 +1,13 @@
+{
+  "_comment": "Optional explicit figure plan. Units should only be filled when the case states them.",
+  "table": "iris",
+  "x": "species",
+  "y": "petal_length",
+  "chart": "box",
+  "title": "Petal length by species",
+  "x_unit": null,
+  "y_unit": "cm",
+  "dpi": 300,
+  "width_in": 6.5,
+  "height_in": 4.2
+}

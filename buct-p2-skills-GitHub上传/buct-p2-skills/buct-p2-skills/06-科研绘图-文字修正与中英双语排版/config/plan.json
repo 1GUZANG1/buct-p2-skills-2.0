@@ -1,0 +1,30 @@
+{
+  "source": "source.svg",
+  "language": "both",
+  "order": "zh-en",
+  "font_family": "Microsoft YaHei",
+  "font_size": 18,
+  "min_size": 14,
+  "avoid": [
+    [
+      0,
+      0,
+      80,
+      100
+    ]
+  ],
+  "labels": [
+    {
+      "id": "sample",
+      "old": "Temperture",
+      "zh": "温度（°C）",
+      "en": "Temperature (°C)",
+      "box": [
+        90,
+        10,
+        230,
+        80
+      ]
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "_comment": "Example requirements file. Only the keys present in the real case matter; the exporter echoes what it read.",
+  "file_name": "figure1.tif",
+  "format": "tiff",
+  "width_in": 3.5,
+  "height_in": 2.6,
+  "dpi": 300,
+  "color_mode": "CMYK",
+  "compression": "LZW",
+  "font_family": "Arial",
+  "font_size": 8,
+  "line_width": 1.0,
+  "transparent": false,
+  "max_size_kb": 8000
+}

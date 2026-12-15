@@ -1,0 +1,34 @@
+{
+  "source": "measurements.csv",
+  "design": "independent",
+  "group": "arm",
+  "order": [
+    "A",
+    "B"
+  ],
+  "id_column": "id",
+  "outcomes": [
+    "value"
+  ],
+  "units": {
+    "value": "mg"
+  },
+  "deduplicate": false,
+  "missing": [
+    "",
+    "NA",
+    "N/A",
+    "null",
+    "NaN",
+    "?"
+  ],
+  "method": "auto",
+  "alpha": 0.05,
+  "posthoc": false,
+  "mapping": {
+    "primary_p": "tests.0.p"
+  },
+  "evidence": {
+    "design": "示例，使用时换成真实任务段落"
+  }
+}

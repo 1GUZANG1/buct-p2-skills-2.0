@@ -1,0 +1,44 @@
+{
+  "figures": [
+    {
+      "file": "panel.svg",
+      "output": "unified",
+      "slots": {
+        "a": "feed"
+      },
+      "counts": {
+        "feed": 1,
+        "sink": 1,
+        "@text": 2
+      },
+      "protect": [
+        "legend"
+      ]
+    }
+  ],
+  "rules": {
+    "feed": {
+      "asset": "assets/approved.png"
+    },
+    "sink": {
+      "style": {
+        "fill": "#cae8e9",
+        "stroke": "#126561",
+        "stroke-width": 2
+      }
+    },
+    "@text": {
+      "style": {
+        "font-family": "Arial",
+        "font-size": 15,
+        "fill": "#132941"
+      }
+    }
+  },
+  "bindings": {
+    "drawings": "svg_files"
+  },
+  "evidence": {
+    "reference": "合成示例，替换为实际依据"
+  }
+}

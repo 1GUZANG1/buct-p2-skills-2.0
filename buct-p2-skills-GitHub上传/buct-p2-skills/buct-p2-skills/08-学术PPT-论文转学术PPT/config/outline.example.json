@@ -1,0 +1,24 @@
+{
+  "_comment": "Outline schema for build_deck.py. Fill from the paper you read; every content slide should carry a source location.",
+  "title": "论文标题",
+  "subtitle": "组会汇报 · 15 分钟",
+  "audience": "lab group",
+  "duration_min": 15,
+  "max_slides": 12,
+  "theme": {"font": "Arial", "title_size": 28, "body_size": 17, "caption_size": 10,
+            "text_color": "1a1a1a", "primary": "0072B2"},
+  "slides": [
+    {"role": "title", "title": "论文标题", "subtitle": "汇报人 / 日期"},
+    {"role": "question", "title": "研究问题是什么", "bullets": ["动机 1", "动机 2"],
+     "source": "Introduction, p.1", "notes": "开场 30 秒讲清楚问题"},
+    {"role": "method", "title": "方法一句话概括", "bullets": ["关键步骤", "数据与样本"],
+     "source": "Methods 2.1", "notes": "强调与旧方法的差别"},
+    {"role": "result", "title": "核心结果", "bullets": ["数字 1", "数字 2"],
+     "figure": {"path": "figures/fig2.png", "caption": "Fig. 2", "source": "Fig. 2"},
+     "source": "Results 3.2 / Fig. 2", "notes": "指着图讲趋势，不逐字念"},
+    {"role": "limitation", "title": "局限", "bullets": ["样本范围", "未解释现象"],
+     "source": "Discussion 4.2", "notes": "主动交代边界"},
+    {"role": "conclusion", "title": "结论与下一步", "bullets": ["结论", "下一步实验"],
+     "source": "Conclusion", "notes": "收束到 one-liner"}
+  ]
+}
