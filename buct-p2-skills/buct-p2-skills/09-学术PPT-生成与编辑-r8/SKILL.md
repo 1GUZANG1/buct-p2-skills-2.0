@@ -302,3 +302,12 @@ scripts/aigc.py              explicit label and custom metadata
 scripts/selftest.py          synthetic end-to-end tests
 tests/README.md              how to run the tests
 ```
+
+
+## Page-count and edit-preservation contract (explicit priority)
+
+- Resolve the target slide count in this order: **valid explicit slide_count > complete explicit pages list > task text requirement > default 8**.
+- In edit mode, **preserve the original page count** unless the task explicitly asks to add or delete slides; never silently drop or reorder untouched pages.
+- When requirements conflict or the count is ambiguous, emit a warning/uncertainty and keep the safest (smallest destructive) interpretation; record the choice in 
+esult.json.
+- Only the requested pages/objects may change; untouched slide XML, notes, media, masters, layouts and theme stay byte-identical.

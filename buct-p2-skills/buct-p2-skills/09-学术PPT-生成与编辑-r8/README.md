@@ -291,3 +291,12 @@ endering 等），不再只按规范名正向查。
 eplace_text；同时给 set_notes；缺 expect 或空值进入 unresolved，不盲改。
 - **校验顺序修复**：契约字段在 verify_result 之前预合并（之后仍做最终解析与 case_id 还原），修复"字段已在 result 中、校验却报 required missing"的顺序缺陷。
 - **验证**：自带 selftest.py 9/9 PASS；我方 edit/generate 合成夹具上由 verify=FAIL(4) 变为 verify=PASS、status=success。未改动生成/渲染/守卫主逻辑。
+
+
+## Page-count and edit-preservation contract (explicit priority)
+
+- Resolve the target slide count in this order: **valid explicit slide_count > complete explicit pages list > task text requirement > default 8**.
+- In edit mode, **preserve the original page count** unless the task explicitly asks to add or delete slides; never silently drop or reorder untouched pages.
+- When requirements conflict or the count is ambiguous, emit a warning/uncertainty and keep the safest (smallest destructive) interpretation; record the choice in 
+esult.json.
+- Only the requested pages/objects may change; untouched slide XML, notes, media, masters, layouts and theme stay byte-identical.

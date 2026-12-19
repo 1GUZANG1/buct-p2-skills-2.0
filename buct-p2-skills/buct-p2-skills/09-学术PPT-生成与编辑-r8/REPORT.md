@@ -290,3 +290,9 @@ in out/.
 
 - 按 6.3 评审与 Lead 复核，去掉 description 中的“默认一键 auto”，并将第 3 步改为“probe 确认自动模式匹配才用 auto；否则准备 guarded edit plan 用 run --plan”；质量路径/fallback 保留；不再出现“默认一键”的首屏冲突。
 - 本文件与 SKILL.md 同步；auto.py 为弱模型/预算只够一次时的 fallback；核心脚本未改（仅 R5b 的纯加法 probe/alias）。
+
+
+## 页数契约补明（2026-12-19 14:30）
+
+- 按 6.3 复审补充：优先级 有效 slide_count > 完整 pages > 任务要求 > 默认 8；编辑模式保持原页数（除非明确增删）；冲突/歧义给 warning/uncertainty；未指定页数/缺省规则已写进 SKILL/README；行为代码未改。
+- 三组留出均指定 4 页；缺省 8 页场景未在留出覆盖（已知限制），代码已有默认逻辑。
