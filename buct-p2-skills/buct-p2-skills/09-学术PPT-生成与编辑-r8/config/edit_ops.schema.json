@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "academic-slides/edit_ops.schema.json",
+  "title": "Academic Slides structured edit list",
+  "description": "Accepted by `acadppt.py auto --edits FILE`, by `--plan`, and by case.json keys such as `edits`, `operations`, `changes` or `slide_edits`. A bare array, or an object with an `edits`/`operations`/`changes`/`instructions` array, is accepted. Target slides may be 1-based numbers or strings such as '第3页'.",
+  "type": ["array", "object"],
+  "items": { "$ref": "#/$defs/edit" },
+  "properties": {
+    "edits": { "type": "array", "items": { "$ref": "#/$defs/edit" } },
+    "operations": { "type": "array", "items": { "$ref": "#/$defs/edit" } },
+    "changes": { "type": "array", "items": { "$ref": "#/$defs/edit" } },
+    "instructions": { "type": "array", "items": { "$ref": "#/$defs/edit" } }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "edit": {
+      "type": "object",
+      "description": "One edit operation. `old` is a hard guard for text replacement: if the normalised old value is absent and the new value is not already present, the edit is refused and recorded in unresolved. Use `old`/`new` or their aliases (`old_text`/`expected`/`before`/`find`/`from` and `new_text`/`value`/`after`/`to`/`text`).",
+      "required": ["op"],
+      "properties": {
+        "op": {
+          "type": "string",
+          "enum": [
+            "set_title", "set_subtitle", "set_text", "replace_text",
+            "set_notes", "replace_notes", "replace_image",
+            "delete_slide", "duplicate_slide", "move_slide", "insert_slide",
+            "update_table", "append_table_rows"
+          ],
+          "description": "Canonical operation. Aliases accepted by the planner include title/change_title, text/replace/find_replace, notes/speaker_notes, image/picture, delete/remove, duplicate/clone, move/reorder, insert/add, table/update_table/set_cell, append_rows, and Chinese names such as 标题, 替换, 删除, 新增, 备注, 换图, 表格."
+        },
+        "slide": {
+          "type": ["integer", "string"],
+          "minimum": 1,
+          "description": "1-based target slide. Strings like '第3页', 'slide 3', 'page 3' are parsed. Required for slide-scoped operations; optional for deck-wide replace_text with scope=all."
+        },
+        "slide_number": { "type": ["integer", "string"] },
+        "page": { "type": ["integer", "string"] },
+        "target_slide": { "type": ["integer", "string"] },
+        "target": { "type": ["integer", "string"] },
+
+        "old": {
+          "type": ["string", "number", "null"],
+          "description": "Complete expected old value. Whitespace is normalised. For replace_image a 64-character SHA-256 is treated as the old image guard."
+        },
+        "old_text": { "type": ["string", "number", "null"] },
+        "expected": { "type": ["string", "number", "null"] },
+        "before": { "type": ["string", "number", "null"] },
+        "find": { "type": ["string", "number", "null"] },
+        "from": { "type": ["string", "number", "null"] },
+
+        "new": { "type": ["string", "number", "null"] },
+        "new_text": { "type": ["string", "number", "null"] },
+        "value": { "type": ["string", "number", "null"] },
+        "after": { "type": ["string", "number", "null"] },
+        "to": { "type": ["string", "number", "null"] },
+        "text": { "type": ["string", "number", "null"] },
+
+        "reason": { "type": "string", "description": "Why this change is requested." },
+        "source": { "type": "string", "description": "Evidence or origin of the change (file/page/line/URL), stored in change_records." },
+
+        "scope": {
+          "type": "string",
+          "enum": ["slide", "all", "deck", "document", "全文"],
+          "default": "slide",
+          "description": "For replace_text: slide-scoped (default) or deck-wide."
+        },
+        "shape": { "type": ["string", "null"], "description": "Optional target shape name for set_text/replace_text." },
+
+        "path": { "type": "string", "description": "Image path for replace_image, relative to the input directory or absolute." },
+        "image_path": { "type": "string" },
+        "image": { "type": "string" },
+        "image_index": { "type": ["integer", "null"], "minimum": 1, "description": "1-based picture index on the target slide." },
+        "index": { "type": ["integer", "null"] },
+        "mode": { "type": "string", "enum": ["fit", "stretch", "crop"], "default": "fit", "description": "fit preserves aspect ratio inside the old display box." },
+
+        "position": { "type": ["integer", "null"], "description": "1-based insertion/duplication position." },
+        "final_index": { "type": ["integer", "null"], "description": "1-based destination for move_slide." },
+        "to_index": { "type": ["integer", "null"] },
+        "before_slide_id": { "type": ["integer", "string", "null"] },
+        "after_slide_id": { "type": ["integer", "string", "null"] },
+
+        "title": { "type": "string", "description": "Title for insert_slide; also used by set_title when op is omitted." },
+        "body": {
+          "oneOf": [
+            { "type": "string" },
+            { "type": "array", "items": { "type": "string" } }
+          ],
+          "description": "Bullets for insert_slide. A string is split on semicolons/newlines."
+        },
+        "bullets": {
+          "oneOf": [
+            { "type": "string" },
+            { "type": "array", "items": { "type": "string" } }
+          ]
+        },
+        "fill_from_sources": { "type": "boolean", "default": false, "description": "When insert_slide has no body, select supporting sentences from the materials." },
+
+        "table_index": { "type": ["integer", "null"], "minimum": 0, "default": 0 },
+        "table": { "type": ["integer", "null"], "minimum": 0 },
+        "row": { "type": ["integer", "null"], "minimum": 0, "description": "0-based row index; 0 is the header row." },
+        "col": { "type": ["integer", "null"], "minimum": 0, "description": "0-based column index." },
+        "header": { "type": ["string", "null"], "description": "Select a column by header name instead of col." },
+        "column": { "type": ["string", "null"] },
+        "old_value": { "type": ["string", "number", "null"], "description": "Expected current cell value." },
+        "find_by_value": { "type": "boolean", "default": false, "description": "Find the cell by old_value rather than row/col." },
+        "rows": {
+          "type": "array",
+          "items": { "type": "array", "items": { "type": ["string", "number"] } },
+          "description": "Rows appended by append_table_rows."
+        },
+        "data": {
+          "type": "array",
+          "items": { "type": "array", "items": { "type": ["string", "number"] } }
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "case_id": "example-generate-001",
+  "task": "基于 paper.md 与 data.csv 生成一份 8 页中文学术汇报，受众为研究生与青年科研人员，时长 10 分钟。每页给出明确主张和来源，讲稿写入备注，至少包含一个来自 data.csv 的可编辑表格，不得编造数据。",
+  "title": "城市湿地碳汇监测：多源数据融合与示范应用",
+  "template": "template.pptx",
+  "output_name": "presentation.pptx",
+  "output_contract": {
+    "fields": [
+      { "name": "presentation", "type": "string", "required": true },
+      { "name": "slide_count", "type": "integer", "required": true },
+      { "name": "slides", "type": "array", "required": true },
+      { "name": "notes", "type": "array", "required": true },
+      { "name": "sources", "type": "array", "required": true },
+      { "name": "coverage", "type": "object", "required": true },
+      { "name": "evidence", "type": "array", "required": true },
+      { "name": "verification", "type": "object", "required": true },
+      { "name": "rendering", "type": "object", "required": false },
+      { "name": "uncertainty", "type": "array", "required": true },
+      { "name": "limitations", "type": "array", "required": true }
+    ]
+  }
+}

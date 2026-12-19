@@ -1,0 +1,42 @@
+{
+  "type": "object",
+  "required": [
+    "case_id",
+    "presentation",
+    "slide_count",
+    "slides",
+    "notes",
+    "sources",
+    "evidence",
+    "verification"
+  ],
+  "properties": {
+    "case_id": { "type": "string" },
+    "presentation": { "type": "string" },
+    "slide_count": { "type": "integer" },
+    "slides": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["index", "title", "notes"],
+        "properties": {
+          "index": { "type": "integer" },
+          "title": { "type": "string" },
+          "layout": { "type": "string" },
+          "notes": { "type": "string" },
+          "visible_text": { "type": "string" }
+        }
+      }
+    },
+    "notes": { "type": "array" },
+    "sources": { "type": "array" },
+    "evidence": { "type": "array" },
+    "verification": {
+      "type": "object",
+      "properties": {
+        "passed": { "type": "boolean" },
+        "reviewed": { "type": "boolean" }
+      }
+    }
+  }
+}

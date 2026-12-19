@@ -1,0 +1,87 @@
+{
+  "schema": "academic-slides/contract-shapes/1.0",
+  "description": "Output-contract shapes recognised by core.normalize_contract. A contract may live in case.json under output_contract/outputContract/output_schema/result_contract/result_schema/contract/required_outputs/output_fields/expected_output, at the top level as required/properties/fields, in a separate *contract*.json file, or in a fenced JSON block in task.md.",
+  "shapes": [
+    {
+      "name": "required_properties",
+      "example": {
+        "required": ["presentation", "slide_count", "notes"],
+        "properties": {
+          "presentation": { "type": "string" },
+          "slide_count": { "type": "integer" },
+          "notes": { "type": "array" }
+        }
+      },
+      "resolution": "Required names are resolved through aliases; absent required fields become null and downgrade status."
+    },
+    {
+      "name": "fields_list",
+      "example": {
+        "fields": [
+          { "name": "presentation", "type": "string", "required": true },
+          { "name": "sources", "type": "array", "required": false }
+        ]
+      },
+      "resolution": "Each field name is resolved; required defaults to true unless explicitly false."
+    },
+    {
+      "name": "bare_list",
+      "example": ["presentation", "slide_count", "notes"],
+      "resolution": "Every string is treated as a required field name."
+    },
+    {
+      "name": "output_fields_object",
+      "example": {
+        "output_fields": {
+          "presentation": { "type": "string", "description": "delivered .pptx" },
+          "evidence": { "type": "array" }
+        }
+      },
+      "resolution": "Keys are field names; values are type/schema hints. All keys are required."
+    },
+    {
+      "name": "nested_paths",
+      "example": {
+        "type": "object",
+        "required": ["presentation", "slides", "verification"],
+        "properties": {
+          "presentation": { "type": "string" },
+          "slides": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["index", "notes"],
+              "properties": {
+                "index": { "type": "integer" },
+                "notes": { "type": "string" }
+              }
+            }
+          },
+          "verification": {
+            "type": "object",
+            "properties": { "passed": { "type": "boolean" } }
+          }
+        }
+      },
+      "resolution": "Paths such as slides[].index and verification.passed are checked against the result; missing nested values are reported with the path."
+    }
+  ],
+  "aliases": {
+    "presentation": ["presentation_file", "presentation_path", "deck", "deck_file", "pptx", "output_file", "deliverable"],
+    "slide_count": ["slides_count", "num_slides", "number_of_slides", "pages", "page_count"],
+    "notes": ["speaker_notes", "presenter_notes", "slide_notes"],
+    "sources": ["source_map", "references", "citations", "source_index"],
+    "evidence": ["evidence_map", "traceability", "slide_sources"],
+    "change_records": ["changes", "edits", "edit_log", "diff"],
+    "verification": ["self_check", "checks", "validation_report"],
+    "uncertainty": ["uncertainties", "unknowns"],
+    "case_id": ["caseId", "task_id", "id"]
+  },
+  "rules": [
+    "case_id is copied verbatim and restored after contract merging.",
+    "Unknown required fields are null, listed in contract.missing and uncertainty, and force status=partial.",
+    "Optional absent fields are omitted, not fabricated.",
+    "Types are coerced only where lossless (for example notes object/string/array variants); a mismatch is reported in contract.type_mismatches.",
+    "presentation paths are validated to exist under the output directory."
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "schema": "academic-slides/config/1.0",
+  "paths": {
+    "input": "/input",
+    "work": "/app/work",
+    "output": "/app/output"
+  },
+  "render": {
+    "engine": "auto",
+    "timeout": 180
+  }
+}

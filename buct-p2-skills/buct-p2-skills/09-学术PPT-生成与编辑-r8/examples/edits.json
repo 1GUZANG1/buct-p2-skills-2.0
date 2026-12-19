@@ -1,0 +1,81 @@
+{
+  "schema": "academic-slides/edits/1.0",
+  "edits": [
+    {
+      "op": "set_title",
+      "slide": 1,
+      "old": "城市湿地碳汇监测",
+      "new": "城市湿地碳汇监测：三年示范",
+      "reason": "与论文标题一致",
+      "source": "paper.md:1"
+    },
+    {
+      "op": "replace_text",
+      "slide": 2,
+      "old": "传统监测方法依赖人工采样",
+      "new": "传统监测方法依赖人工采样，空间覆盖有限",
+      "reason": "补充摘要中的限制",
+      "source": "paper.md:摘要"
+    },
+    {
+      "op": "set_notes",
+      "slide": 3,
+      "old": "本页介绍研究区与样地。",
+      "new": "本页介绍三个示范样地与 18 个固定样方；强调三年观测期。",
+      "reason": "讲稿需要更具体",
+      "source": "paper.md:2.1"
+    },
+    {
+      "op": "delete_slide",
+      "slide": 4,
+      "reason": "与第 3 页重复",
+      "source": "task.md:第4页"
+    },
+    {
+      "op": "update_table",
+      "slide": 5,
+      "table_index": 0,
+      "row": 2,
+      "col": 2,
+      "old_value": "17.8",
+      "new": "18.0",
+      "reason": "更正示例数据表中的土壤有机碳值",
+      "source": "data.csv:2022/团泊"
+    },
+    {
+      "op": "replace_image",
+      "slide": 6,
+      "path": "figure.png",
+      "image_index": 1,
+      "mode": "fit",
+      "reason": "使用最新版示意图",
+      "source": "task.md:第6页"
+    },
+    {
+      "op": "insert_slide",
+      "after": 5,
+      "title": "遥感缺口与不确定性",
+      "body": [
+        "云雨天气造成 27% 的像元缺失，缺失集中在 7 月至 8 月。",
+        "直接剔除缺失像元可能使区域碳汇被低估 9%—14%。"
+      ],
+      "reason": "补充论文的不确定性讨论",
+      "source": "paper.md:3.3"
+    },
+    {
+      "op": "set_title",
+      "slide": 6,
+      "new": "结论与下一步",
+      "reason": "结论页标题更明确",
+      "source": "paper.md:6"
+    },
+    {
+      "op": "replace_text",
+      "scope": "all",
+      "old": "碳汇量",
+      "new": "碳汇能力",
+      "reason": "统一术语",
+      "source": "术语表"
+    }
+  ]
+}

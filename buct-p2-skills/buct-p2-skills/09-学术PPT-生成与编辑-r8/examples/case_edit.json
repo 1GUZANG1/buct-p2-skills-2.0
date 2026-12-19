@@ -1,0 +1,68 @@
+{
+  "case_id": "example-edit-001",
+  "task": "基于 starting.pptx 完成定点修改。只修改列出的页面与对象，未提到的页面、母版、版式和页脚保持不变。",
+  "deck": "starting.pptx",
+  "edits": [
+    {
+      "op": "set_title",
+      "slide": 1,
+      "old": "城市湿地碳汇监测",
+      "new": "城市湿地碳汇监测：三年示范",
+      "reason": "与论文标题一致",
+      "source": "paper.md:1"
+    },
+    {
+      "op": "replace_text",
+      "slide": 2,
+      "old": "传统监测方法依赖人工采样",
+      "new": "传统监测方法依赖人工采样，空间覆盖有限",
+      "reason": "补充摘要中的限制",
+      "source": "paper.md:摘要"
+    },
+    {
+      "op": "update_table",
+      "slide": 5,
+      "table_index": 0,
+      "row": 2,
+      "col": 2,
+      "old_value": "17.8",
+      "new": "18.0",
+      "reason": "更正示例数据表",
+      "source": "data.csv:2022/团泊"
+    },
+    {
+      "op": "delete_slide",
+      "slide": 4,
+      "reason": "与第 3 页重复"
+    },
+    {
+      "op": "set_notes",
+      "slide": 3,
+      "old": "本页介绍研究区与样地。",
+      "new": "本页介绍三个示范样地与 18 个固定样方；强调三年观测期。",
+      "reason": "讲稿需要更具体"
+    }
+  ],
+  "output_contract": {
+    "required": [
+      "case_id",
+      "status",
+      "presentation",
+      "slide_count",
+      "change_records",
+      "unexpected_changes",
+      "template_integrity",
+      "verification"
+    ],
+    "properties": {
+      "case_id": { "type": "string" },
+      "status": { "type": "string" },
+      "presentation": { "type": "string" },
+      "slide_count": { "type": "integer" },
+      "change_records": { "type": "array" },
+      "unexpected_changes": { "type": "array" },
+      "template_integrity": { "type": "object" },
+      "verification": { "type": "object" }
+    }
+  }
+}
