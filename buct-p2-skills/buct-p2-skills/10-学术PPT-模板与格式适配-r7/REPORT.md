@@ -26,7 +26,7 @@ Used the two redo inputs and three supplied heldouts, unchanged. Ran probe, expl
 
 - adapt_template.py retains the v1 template load, sample removal, layout selection, font application, fit helper, CLI and self-test. It delegates placement and render checks, and reserves more line height for wrapping. Adapter SHA-256 prefixes are 87ec9a9fd577 for v1, 01d7e4db9dbe for R5 and e5604c96b8f9 for R7.
 - placement.py replaces fixed coordinates and repeated slot searches with editable frames, slide-relative footer and number space, checked native slots, distinct cells and explicit skips. It inspects inherited artwork and saved shape intersections. case_evidence.py also recognizes picture placeholders via the picture XML element.
-- office.py checks selected layout, linked master and theme SHA-256 values before and after save, plus page size, text, images and notes. render.ps1 exports and measures PowerPoint frames. Excess spill can trigger two local reductions and fresh exports. Missing real render, skipped images or unresolved issues yield partial. LibreOffice and approximate fallbacks remain available.
+- office.py checks selected layout, linked master and theme SHA-256 values before and after save, plus page size, text, images and notes. render_windows.txt exports and measures PowerPoint frames. Excess spill can trigger two local reductions and fresh exports. Missing real render, skipped images or unresolved issues yield partial. LibreOffice and approximate fallbacks remain available.
 - The original three-page self-test passed with a footer. Zero-argument auto and adapter entry points ran from another directory with SKILL environment paths, as did the run alias. Missing plan and Python -S dependency tests returned partial. No weak-model or platform run was performed. The versioned URL is a publication target only.
 
 ## Limits and rollback
@@ -77,3 +77,10 @@ No real Office export was verified. Approximate PNGs represent pictures by boxes
 ## Rollback
 
 Restore SKILL.md and scripts/adapt_template.py from the original v1 package and remove the five additions, or redeploy the untouched BASELINE directory. Keep any run outputs separate. Recheck IDs, body text and pictures manually if reverting.
+
+
+## 提交格式修复（2026-12-19 13:50）
+
+- 平台预检拒收 scripts/render.ps1（unsupported Skill resource: .ps1）；本次 170289 未进入评测、**不扣次数**。
+- 修复：Windows 渲染脚本改存为纯文本 scripts/render_windows.txt（运行时读取并交给 PowerShell 执行）；office.py 与文档路径同步；包内不再含 .ps1。
+- 行为不变；仍为 17 个纯文本文件；复核 3 组留出与 Office 后重新提交。

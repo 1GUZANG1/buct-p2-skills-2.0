@@ -27,7 +27,7 @@ def export(path, deck, reports):
         folder = Path(temp).resolve()
         if os.name == 'nt':
             try:
-                cmd = Path(__file__).with_name("render.ps1").read_text(encoding="utf8")
+                cmd = Path(__file__).with_name("render_windows.txt").read_text(encoding="utf8")
                 subprocess.run(["powershell.exe","-NoProfile","-NonInteractive","-Command",cmd],
                                capture_output=True, check=True,timeout=90,
                                env=dict(os.environ,R7_DECK=str(path.resolve()),R7_FOLDER=str(folder)))

@@ -22,7 +22,7 @@ For a real case, inspect these pairs after running the adapter.
 
 The adapter reflows nonempty top-level text blocks into editable placeholders or text boxes. Check the reading order, especially with several blocks. The first slide uses the original cover heuristic. Content layout selection still uses English names first. A native slot needs clear bounds and an empty text frame. If there are too few slots, review the new grid in the reserved right column or bottom strip. A null slot means a new cell. Image errors, missing content, unsupported charts, tables or groups, geometric conflicts and unresolved overflow require review.
 
-On Windows with desktop PowerPoint, scripts/office.py calls render.ps1 through Windows PowerShell using a read-only COM presentation. Inspect the final PNGs and office_bounds. Positive spill_pt above 1 point triggers up to two size reductions followed by re-export. Check corrections for final sizes. LibreOffice produces a real PDF without COM measurements. With neither renderer the adapter returns partial and the direct CLI exits 1. Inspect rendering.errors. Run --self-test with Office for a complete pass.
+On Windows with desktop PowerPoint, scripts/office.py calls render_windows.txt through Windows PowerShell using a read-only COM presentation. Inspect the final PNGs and office_bounds. Positive spill_pt above 1 point triggers up to two size reductions followed by re-export. Check corrections for final sizes. LibreOffice produces a real PDF without COM measurements. With neither renderer the adapter returns partial and the direct CLI exits 1. Inspect rendering.errors. Run --self-test with Office for a complete pass.
 
 ## Fallback checks
 
