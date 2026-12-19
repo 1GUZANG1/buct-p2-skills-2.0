@@ -120,17 +120,21 @@ def main():
     case = load_json(args.case)
     files = walk_files(args.input_dir) if os.path.isdir(args.input_dir) else []
     contract = find_contract(case) if case is not None else None
-    import orders
-    _, schema, _, warnings = orders.load(case or {}, os.path.dirname(os.path.abspath(args.case)))
-    fields = [".".join(p) for p in schema]
+    fields = []
+    if isinstance(contract, dict):
+        for k in ("required", "fields", "properties", "outputs"):
+            if k in contract and isinstance(contract[k], list):
+                fields.extend([x for x in contract[k] if isinstance(x, str)])
+        fields.extend([k for k in contract.keys() if k not in ("required", "fields", "properties", "outputs")])
+    elif isinstance(contract, list):
+        fields = [x for x in contract if isinstance(x, str)]
 
     probe = {
         "case_path": os.path.abspath(args.case),
         "case_loaded": case is not None,
         "case_id": find_case_id(case) if case is not None else None,
         "case_top_keys": top_keys(case) if case is not None else [],
-        "output_contract_found": contract is not None or bool(schema),
-        "workorder_warnings": warnings,
+        "output_contract_found": contract is not None,
         "output_contract_fields": fields,
         "input_files": files,
         "input_file_count": len(files),

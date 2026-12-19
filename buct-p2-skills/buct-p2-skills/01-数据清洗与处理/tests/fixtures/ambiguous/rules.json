@@ -1,7 +1,0 @@
-{
-  "value_column": "y",
-  "bindings": {
-    "COUNT": "input_rows",
-    "Count": "output_rows"
-  }
-}

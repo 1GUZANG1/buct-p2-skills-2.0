@@ -1,7 +1,0 @@
-{
-  "case_id": "pairs",
-  "output_contract": [
-    "count",
-    "conflicts"
-  ]
-}

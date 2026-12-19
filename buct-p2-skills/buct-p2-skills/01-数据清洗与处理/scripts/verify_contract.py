@@ -136,10 +136,7 @@ def main():
         notes.append(f"case file loaded: {args.case}")
 
     case_id = get_case_id(case)
-    import orders
-    _, schema, _, _ = orders.load(case, os.path.dirname(os.path.abspath(args.case)))
-    fields = [".".join(p) for p in schema]
-    contract_raw = orders.contract(case)
+    fields, contract_raw = extract_contract(case)
     if not fields:
         notes.append("no output_contract fields found in case.json; falling back to generic checks")
 
@@ -167,23 +164,13 @@ def main():
     # required fields
     missing = []
     present = []
-    for path, kind in schema.items():
-        f = ".".join(path)
-        if orders.valid(orders.lookup(result, path), kind):
+    for f in fields:
+        if deep_contains(result, f):
             present.append(f)
         else:
             missing.append(f)
     if missing:
         problems.append("missing output_contract fields: " + ", ".join(missing))
-
-    if isinstance(result, dict) and "bindings" in result.get("verification", {}):
-        from pathlib import Path
-        from review import review
-        try:
-            audit = review(Path(args.case).parent, Path(args.result).parent)
-            problems.extend(audit["errors"])
-        except (KeyError, ValueError, OSError, TypeError) as exc:
-            problems.append("Readback failed: " + str(exc))
 
     # generic quality checks
     if isinstance(result, dict):

@@ -11,10 +11,25 @@
 作品入口为 `SKILL.md`，全部资源为纯文本，运行时只依赖 Python 3 标准库：
 
 - `scripts/case_probe.py`：先盘点 `/input` 与 `case.json`，取出 `case_id`、`output_contract` 字段和材料文件清单（含编码探测），避免"不看输入就写脚本"。
-- `scripts/clean_tables.py`：清洗引擎。自动发现 CSV/TSV/TXT/JSON 表格、SQLite 数据库（`.db/.sqlite/.sqlite3`）与 `.xlsx/.xlsm`（openpyxl 存在时），按 utf-8-sig/utf-8/gb18030/latin-1 依次探测编码，嗅探分隔符；对每个单元格分类为 number / missing / below_lod / invalid_sentinel / date / text；对数值列推断数量级与单位并给出可逆换算因子；按候选主键（id/sample/编号/时间戳等）做精确去重与"大小写/空格/单位写法"归一化近似去重；声明测量规则时先换算再判断范围，越界值留空，原值写入 ledger。同键异值保留并写入 quarantine。
-- `scripts/verify_contract.py` 核对字段路径、类型、表格和审计记录。
-- `auto.py` 提供自动清洗和核验入口。详细流程见 SKILL.md。
+- `scripts/clean_tables.py`：清洗引擎。自动发现 CSV/TSV/TXT/JSON 表格、SQLite 数据库（`.db/.sqlite/.sqlite3`）与 `.xlsx/.xlsm`（openpyxl 存在时），按 utf-8-sig/utf-8/gb18030/latin-1 依次探测编码，嗅探分隔符；对每个单元格分类为 number / missing / below_lod / invalid_sentinel / date / text；对数值列推断数量级与单位并给出可逆换算因子；按候选主键（id/sample/编号/时间戳等）做精确去重与"大小写/空格/单位写法"归一化近似去重；越界值只标记不修改；最后**重新读取清洗后的表**做一致性自检（行数、空值数、flag 行数必须与报告一致），再生成 `result.json`。
+- `scripts/verify_contract.py`：提交前校验 `case_id` 与 `output_contract` 中声明的每个字段是否都出现在 `result.json` 中，缺失则报错退出码 1。
+- `config/cleaning_rules.json`：可选的显式规则模板；若案例给出数据字典/田口规则/清洗工单，把声明规则写进来，声明规则优先于推断。
+- `examples/minimal_example.md`：合成数据的最小调用示例，明确标注为示例、不是正式案例答案。
+
+关键设计取舍：
+
+1. **不插补**。缺失、低于检出限、非法哨兵值分别分类后留空，原始值写入逐单元格审计文件，符合"不凭空推断缺失/无效源值"的约束。
+2. **规则外置**。字段类型、单位、上下限、主键全部落在 `rules.json`，可人工复核、可增量更新。
+3. **报告由结果反算**。质量报告的每个数字都从最终 CSV 重新统计并用断言校验，避免"报告与结果表不一致"这个高频失分点。
+4. **契约优先**。`result.json` 先保证 `case_id` 与 `output_contract` 全字段，再补人读的说明。
 
 ## 好效果
 
-三组本地留出均通过。单位组保留 11 行，复合键组去除 3 条重复并保留 2 条冲突，工单组输出整数 Count 和字符串 Summary。冲突需人工复核。详见 REPORT.md。
+在随包合成的自测案例（7 行、含 1 条近似重复、1 个非法哨兵、1 个低于检出限、1 个缺失、单位写法混用）上：
+
+- 输入 7 行 → 输出 6 行，正确识别并删除 1 条主键归一化后的重复（`s001` vs `S001`）；
+- 4 个问题单元格全部被分类并留空，审计文件逐条记录原值、分类与处理动作；
+- 质量报告的空值数、行数、flag 数与清洗后的 CSV 逐项一致（引擎内置一致性校验通过，`consistency_problems: []`）；
+- `verify_contract.py` 对合成 `output_contract`（`cleaned_tables` / `quality_report` / `rules`）返回 0。
+
+限制（如实说明）：自测使用的是自造合成数据，不是平台隐藏案例；单位换算只覆盖案例中出现的常见科学单位；Excel 二进制表需要环境提供解析库，若缺失会在 `result.json` 中如实记录；对"真实高值 vs 录入错误"的异常值只做标记与说明，不做删除，最终判定需人工确认。
