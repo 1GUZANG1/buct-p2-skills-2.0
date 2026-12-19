@@ -1,0 +1,20 @@
+{
+  "cleaning_rules": {
+    "key": [
+      "LOT"
+    ],
+    "value_column": "distance",
+    "metrics": {
+      "length": {
+        "unit_column": "unit",
+        "unit": "m",
+        "factors": {
+          "cm": "0.01"
+        }
+      }
+    }
+  },
+  "bindings": {
+    "report.total": "output_rows"
+  }
+}

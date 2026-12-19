@@ -40,28 +40,10 @@ python3 scripts/clean_tables.py --self-test
 | `audit_trail.json` | 重复组明细与 flag 文件索引 |
 | `result.json` | 契约输出（case_id + output_contract 字段 + 证据/不确定性/变更记录） |
 
-## 设计边界（重要）
+## R8
 
-- **不插补**：缺失/低于检出限/非法哨兵值只分类、留空、记录原值。
-- **不静默修改**：越界值标记但保留原值，异常值判定说明理由。
-- **报告由结果反算**：质量报告数字全部从最终 CSV 重新统计并校验。
-- **单位换算可逆**：换算因子表写入 `rules.json`。
-
-## 文件
-
-```
-SKILL.md
-SUBMISSION.md
-README.md
-scripts/case_probe.py
-scripts/clean_tables.py
-scripts/verify_contract.py
-config/cleaning_rules.json
-examples/minimal_example.md
-```
-
-## 限制
-
-- 单位识别覆盖 mg/L、μg/mL、ng/mL、ng/L、g/L、常见长度/时间/温度单位；非常见单位会保留原值并标记。
-- 去重主键自动识别 id/sample/编号/时间戳等命名字段；若案例主键特殊，可在 `config/cleaning_rules.json` 的 `key_columns` 显式指定。
-- 二进制表格（xlsx/parquet）需要运行环境提供解析库；缺失时在 `result.json` 中如实说明。
+Run python3 -B auto.py --in INPUT --out OUTPUT for automatic cleaning and verification.
+Use separate directories. See SKILL.md for manual review and REPORT.md for validation.
+Measurement rules load from rules.json or the workorder. Invalid and out-of-range
+values are blank in the CSV. Ledger files retain source values and conversions.
+A partial result requires review even when its contract passes.

@@ -703,7 +703,27 @@ def run(case_path, out_dir, rules_path):
             json.dump(empty, f, ensure_ascii=False, indent=2)
         return 1
 
-    results = [analyze_table(t, rules, out_dir, "") for t in tables]
+    import orders
+    import measurements
+    plan, fields, bindings, warnings = orders.load(case, case_dir, rules)
+    declared = bool(plan.get("value_column") or plan.get("key") or
+                    (len(plan.get("key_columns", [])) > 1 and not plan.get("fields")))
+    results = []
+    if declared:
+        for table in tables:
+            record = measurements.analyze(table, plan, out_dir, write_csv, warnings)
+            if record:
+                results.append(record)
+        if not results:
+            warnings.append("No matching measurement table")
+            declared = False
+        basis = plan.get("basis") or []
+        for ref in ([basis] if isinstance(basis, str) else basis):
+            if not os.path.isfile(os.path.join(case_dir, ref.split(":")[0])):
+                warnings.append("Missing basis " + ref)
+    if not results:
+        results = [analyze_table(t, rules or plan, out_dir, "") for t in tables]
+    notes.extend(warnings)
     consistency_problems = verify_consistency(results, out_dir)
 
     rules_out = []
@@ -712,7 +732,7 @@ def run(case_path, out_dir, rules_path):
             "table": r["table"],
             "fields": r["fields"],
             "unit_mappings": r["unit_mappings"],
-            "key_columns": None,
+            "key_columns": r.get("key_columns"),
             "dropped_exact_duplicates": r["dropped_exact_duplicates"],
             "dropped_near_duplicates": r["dropped_near_duplicates"],
         })
@@ -763,6 +783,13 @@ def run(case_path, out_dir, rules_path):
         quality["totals"]["unit_conversions"] += conv
         quality["totals"]["out_of_range_cells"] += oob
         quality["totals"]["dropped_duplicates"] += r["dropped_exact_duplicates"] + r["dropped_near_duplicates"]
+    if declared:
+        for table, rec in zip(quality["tables"], results):
+            for k in ("conflict_rows", "conflict_groups", "quarantined_rows", "states"):
+                if k in rec:
+                    table[k] = rec[k]
+        for k in ("conflict_rows", "conflict_groups", "quarantined_rows"):
+            quality["totals"][k] = sum(t.get(k, 0) for t in results)
     quality_path = os.path.join(out_dir, "quality_report.json")
     with open(quality_path, "w", encoding="utf-8") as f:
         json.dump(quality, f, ensure_ascii=False, indent=2)
@@ -810,9 +837,38 @@ def run(case_path, out_dir, rules_path):
                            {"step": "clean", "detail": summary},
                            {"step": "verify", "detail": "consistency checks " + ("passed" if not consistency_problems else "FAILED")}],
     }
+    if declared:
+        payload["summary"] = (f"Retained {quality['totals']['rows_out']} of {quality['totals']['rows_in']} "
+                              f"measurement rows, including {quality['totals']['conflict_rows']} conflict rows. "
+                              f"Removed {quality['totals']['dropped_duplicates']} equivalent duplicates. "
+                              f"Left {quality['totals']['out_of_range_cells']} out-of-range values blank.")
+        if not plan.get("value_column"):
+            payload["summary"] = payload["summary"].replace("measurement rows", "rows")
+        payload["change_records"][1]["detail"] = payload["summary"]
+        payload["rules"].update(measurements=plan, policy={
+            "units": "decimal conversion before bounds",
+            "missing": "missing, censored, invalid and out-of-range values left blank",
+            "duplicates": "equivalent rows per declared key policy, retain and flag conflicts"})
+        for rec, audit in zip(results, payload["audit"]["tables"]):
+            if "states" in rec:
+                for kind in ("ledger", "quarantine"):
+                    name = f"{kind}_{rec['table']}.jsonl"
+                    artifacts.append(dict(path=name, kind=kind, description="source and cleaned observations"))
+                    audit[kind] = name
+                audit["duplicate_groups"] = rec["duplicate_groups"]
+                audit["near_duplicate_groups"] = rec["near_duplicate_groups"]
+        for path, data in ((rules_path_out, payload["rules"]), (audit_path, payload["audit"])):
+            with open(path, "w", encoding="utf-8") as stream:
+                json.dump(data, stream, ensure_ascii=False, indent=2)
     result = build_result(case, case_path, [
         {"path": t.get("path"), "sha256": sha256(t.get("path"))} for t in tables if t
     ], results, consistency_problems, out_dir, payload, status, notes)
+    if declared or bindings or notes or fields:
+        for name in result["contract_fields"]:
+            if name not in payload and name not in ("case_id", "status", "notes", "contract_fields", "evidence", "audit_trail"):
+                result.pop(name, None)
+        orders.deliver(result, fields, bindings, notes)
+        status = result["status"]
     with open(os.path.join(out_dir, "result.json"), "w", encoding="utf-8") as f:
         json.dump(result, f, ensure_ascii=False, indent=2)
 

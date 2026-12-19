@@ -1,0 +1,10 @@
+{
+  "case_id": "ambiguous",
+  "output_contract": {
+    "properties": {
+      "Count": {
+        "type": "integer"
+      }
+    }
+  }
+}

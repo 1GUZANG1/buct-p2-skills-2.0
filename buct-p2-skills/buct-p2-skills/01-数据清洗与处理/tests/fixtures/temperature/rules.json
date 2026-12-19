@@ -1,0 +1,22 @@
+{
+  "value_column": "T",
+  "unit_column": "U",
+  "metrics": {
+    "temperature": {
+      "units": {
+        "canonical": "K",
+        "factors": {
+          "mK": "0.001"
+        }
+      },
+      "bounds": {
+        "min": 273,
+        "max": 300,
+        "max_inclusive": false
+      },
+      "missing": {
+        "?": "sensor"
+      }
+    }
+  }
+}
