@@ -1,0 +1,15 @@
+{
+  "_comment": "Optional explicit rules derived from the case data dictionary / cleaning workorder. Only fill what the case actually states; every key is optional. Declared rules override inference.",
+  "key_columns": ["sample_id"],
+  "fields": {
+    "concentration": {
+      "type": "numeric",
+      "canonical_unit": "mg/L",
+      "valid_min": 0,
+      "valid_max": 10000,
+      "missing_tokens": ["", "NA", "未检测"],
+      "below_lod_tokens": ["ND", "<LOD", "未检出"],
+      "invalid_tokens": ["-999"]
+    }
+  }
+}

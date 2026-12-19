@@ -1,0 +1,14 @@
+{
+  "status": "partial",
+  "values": [
+    "0.25",
+    "2",
+    ""
+  ],
+  "field": "distance",
+  "totals": {
+    "unit_conversions": 1,
+    "quarantined_rows": 1
+  },
+  "contract": {}
+}

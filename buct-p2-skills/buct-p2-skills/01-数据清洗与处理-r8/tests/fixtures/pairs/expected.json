@@ -1,0 +1,19 @@
+{
+  "status": "partial",
+  "values": [
+    "red",
+    "red",
+    "red",
+    "blue"
+  ],
+  "field": "label",
+  "totals": {
+    "conflict_rows": 2,
+    "quarantined_rows": 2,
+    "dropped_duplicates": 1
+  },
+  "contract": {
+    "count": 4,
+    "conflicts": 2
+  }
+}
