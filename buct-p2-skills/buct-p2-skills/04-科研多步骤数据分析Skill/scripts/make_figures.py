@@ -139,6 +139,16 @@ def profile(table):
 
 def build_plan(prof, cfg):
     plan = dict(cfg or {})
+    # PLAN_VALIDATE: drop plan fields that do not exist in this case's table
+    _names = {p["name"] for p in prof}
+    if plan.get("y") not in _names:
+        plan.pop("y", None)
+    if plan.get("x") not in _names:
+        plan.pop("x", None)
+    if plan.get("table") not in _names:
+        plan.pop("table", None)
+    if ("x" in (cfg or {}) and plan.get("x") is None) or ("y" in (cfg or {}) and plan.get("y") is None):
+        plan.pop("title", None)
     nums = [p["name"] for p in prof if p["numeric"]]
     cats = [p["name"] for p in prof if not p["numeric"] and 2 <= p["unique"] <= 12]
     if not plan.get("y") and nums:
@@ -161,6 +171,8 @@ def build_plan(prof, cfg):
 
 
 def column(table, name):
+    if name not in table["headers"]:
+        return [None] * len(table["rows"])
     i = table["headers"].index(name)
     vals = [r[i] for r in table["rows"]]
     if all(num(v) is not None or str(v).strip() == "" for v in vals):
@@ -403,11 +415,16 @@ def run(case_path, out_dir, plan_path):
         paths, extra = matplotlib_render(plan, table, prof, out_dir, base)
         engine = "matplotlib"
     except Exception as exc:
-        paths, extra = svg_fallback(plan, table, out_dir, base)
-        engine = "svg-fallback"
-        if extra.get("chart_rendered"):
-            plan["chart"] = extra["chart_rendered"]
-        notes.append(f"matplotlib unavailable or failed ({exc!r}); used hand-written SVG fallback")
+        try:
+            paths, extra = svg_fallback(plan, table, out_dir, base)
+            engine = "svg-fallback"
+            if extra.get("chart_rendered"):
+                plan["chart"] = extra["chart_rendered"]
+            notes.append(f"matplotlib unavailable or failed ({exc!r}); used hand-written SVG fallback")
+        except Exception as exc2:
+            paths, extra = {}, {"note": f"both matplotlib and fallback renderer failed: {exc2!r}"}
+            engine = "failed"
+            notes.append(f"figure rendering failed: {exc!r} / {exc2!r}")
 
     # caption + independent data check
     y = column(table, plan["y"])

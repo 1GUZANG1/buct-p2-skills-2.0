@@ -1,9 +1,17 @@
 #!/usr/bin/env python3
 """Universal contract verifier for Playground skill-authoring tasks.
 
-Reads the case input (default /input/case.json), locates case id and the
+Reads the case input (default /input/case.json), locates the case id and the
 output_contract, then validates the produced /app/output/result.json against
 it. Deterministic, stdlib only, never raises on malformed input.
+
+Understands several contract shapes:
+  * {"required": ["a", "b"], ...}                  -> a, b
+  * {"fields": ["a", "b"]} or {"fields": [{"name": "a"}, ...]}
+  * {"properties": {"a": {...}, "b": {...}}}       -> a, b (JSON-schema style)
+  * {"a": "description", "b": "description"}       -> a, b (plain mapping)
+  * ["a", "b"] or [{"name": "a"}, ...]
+  * {"required_outputs": [...], "output_fields": [...]} (alternative names)
 
 Usage:
     python3 verify_contract.py [--case /input/case.json] [--result /app/output/result.json]
@@ -12,7 +20,6 @@ Usage:
 Exit code 0 = all required fields present, 1 = problems found, 2 = usage/IO error.
 """
 import argparse
-import hashlib
 import json
 import os
 import sys
@@ -30,7 +37,7 @@ def load_json(path):
             return None
 
 
-def walk_find(obj, key_names, max_depth=6):
+def walk_find(obj, key_names, max_depth=7):
     """Find first value whose key matches one of key_names (case-insensitive)."""
     targets = {k.lower() for k in key_names}
     stack = [(obj, 0)]
@@ -52,72 +59,74 @@ def walk_find(obj, key_names, max_depth=6):
     return None
 
 
-def flatten_names(obj, depth=0, prefix=""):
-    """Collect leaf / container field names with dotted paths."""
+def names_from_any(v):
+    """Extract field names from list[str] / list[dict] / dict keys."""
     out = []
-    if depth > 4:
-        return out
-    if isinstance(obj, dict):
-        for k, v in obj.items():
-            path = f"{prefix}{k}"
-            out.append(path)
-            if isinstance(v, (dict, list)) and depth < 3:
-                out.extend(flatten_names(v, depth + 1, path + "."))
-    elif isinstance(obj, list) and obj:
-        out.extend(flatten_names(obj[0], depth + 1, prefix + "[]._item.") if isinstance(obj[0], dict) else [])
+    if isinstance(v, list):
+        for item in v:
+            if isinstance(item, str):
+                out.append(item)
+            elif isinstance(item, dict):
+                for key in ("name", "field", "key", "id", "title"):
+                    if isinstance(item.get(key), str):
+                        out.append(item[key])
+                        break
+    elif isinstance(v, dict):
+        out.extend([k for k in v.keys() if isinstance(k, str)])
     return out
 
 
 def extract_contract(case):
-    """Return list of required output field names (best effort)."""
-    raw = walk_find(case, ["output_contract", "outputContract", "output_contracts", "result_contract", "contract"])
+    """Return (list of required output field names, raw contract)."""
+    raw = walk_find(case, ["output_contract", "outputContract", "output_contracts", "result_contract",
+                           "required_outputs", "output_fields", "expected_outputs"])
     if raw is None:
         return [], None
     names = []
     if isinstance(raw, dict):
-        for k in ("required", "fields", "properties", "keys", "outputs", "required_fields"):
+        for k in ("required", "fields", "properties", "keys", "outputs", "required_fields",
+                  "required_outputs", "output_fields"):
             if k in raw:
-                v = raw[k]
-                if isinstance(v, list):
-                    names.extend([x for x in v if isinstance(x, str)])
-                elif isinstance(v, dict):
-                    names.extend(list(v.keys()))
-                raw = {kk: vv for kk, vv in raw.items() if kk not in ("required", "fields", "properties", "keys", "outputs", "required_fields")}
-                break
-        names.extend(list(raw.keys()))
+                names.extend(names_from_any(raw[k]))
+        if "properties" in raw:
+            # JSON-schema style: required list + property keys
+            names.extend(names_from_any(raw.get("properties")))
+        # plain mapping: remaining keys are field names if values look like descriptions/specs
+        for k, v in raw.items():
+            if k in ("required", "fields", "properties", "keys", "outputs", "required_fields",
+                     "required_outputs", "output_fields", "description", "notes", "type", "title"):
+                continue
+            if isinstance(k, str):
+                names.append(k)
     elif isinstance(raw, list):
-        names.extend([x for x in raw if isinstance(x, str)])
-    # de-dup preserving order, drop obvious metadata keys
+        names.extend(names_from_any(raw))
     seen, out = set(), []
     for n in names:
-        n = n.strip()
-        if not n or n in seen:
-            continue
-        seen.add(n)
-        out.append(n)
+        n = str(n).strip()
+        if n and n not in seen:
+            seen.add(n)
+            out.append(n)
     return out, raw
 
 
 def get_case_id(case):
-    for k in ("case_id", "caseId", "id", "case", "instance_id", "instanceId"):
+    for k in ("case_id", "caseId", "instance_id", "instanceId"):
         v = walk_find(case, [k])
         if isinstance(v, (str, int)) and str(v).strip():
             return str(v)
+    v = walk_find(case, ["id"])
+    if isinstance(v, (str, int)) and str(v).strip() and not str(v).startswith("ARMI:"):
+        return str(v)
     return None
 
 
 def deep_contains(obj, key):
-    """True if key appears anywhere as a dict key (case-insensitive)."""
     k = key.lower()
     if isinstance(obj, dict):
         return any(str(kk).lower() == k for kk in obj.keys()) or any(deep_contains(v, key) for v in obj.values())
     if isinstance(obj, list):
         return any(deep_contains(v, key) for v in obj)
     return False
-
-
-def top_level_keys(obj):
-    return set(obj.keys()) if isinstance(obj, dict) else set()
 
 
 def main():
@@ -145,15 +154,15 @@ def main():
         problems.append(f"result file missing or invalid JSON: {args.result}")
         result = {}
 
-    # case_id check
     rid = None
-    for k in ("case_id", "caseId", "id", "case"):
-        if isinstance(result, dict) and k in result:
-            rid = str(result[k]).strip()
-            break
+    if isinstance(result, dict):
+        for k in ("case_id", "caseId", "id", "case"):
+            if k in result:
+                rid = str(result[k]).strip()
+                break
     if case_id is not None:
         if rid is None:
-            problems.append(f"result.json has no case_id (expected {case_id!r})")
+            problems.append(f"result.json has no case_id (expected {case_id!r}); add \"case_id\": \"{case_id}\" at top level")
         elif rid != case_id:
             problems.append(f"case_id mismatch: result={rid!r} case={case_id!r}")
         else:
@@ -161,18 +170,16 @@ def main():
     else:
         notes.append("case_id not present in case.json; skipped comparison")
 
-    # required fields
-    missing = []
-    present = []
+    missing, present = [], []
     for f in fields:
         if deep_contains(result, f):
             present.append(f)
         else:
             missing.append(f)
     if missing:
-        problems.append("missing output_contract fields: " + ", ".join(missing))
+        problems.append("missing output_contract fields: " + ", ".join(missing) +
+                        " -- add each as a top-level key in result.json mapped to the artifact that satisfies it")
 
-    # generic quality checks
     if isinstance(result, dict):
         if not result:
             problems.append("result.json is an empty object")

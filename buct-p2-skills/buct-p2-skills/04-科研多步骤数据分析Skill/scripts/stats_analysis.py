@@ -165,6 +165,19 @@ def infer_plan(prof, plan_cfg):
     plan = dict(plan_cfg or {})
     numeric = [p["name"] for p in prof if p["kind"] == "numeric"]
     categorical = [p["name"] for p in prof if p["kind"] == "categorical" and 2 <= p["unique"] <= 12]
+    # PLAN_VALIDATE: ignore plan fields that do not fit this case's actual columns
+    if plan.get("group") not in categorical:
+        plan.pop("group", None)
+    if isinstance(plan.get("outcomes"), list):
+        kept = [o for o in plan["outcomes"] if o in numeric]
+        if kept:
+            plan["outcomes"] = kept
+        else:
+            plan.pop("outcomes", None)
+    else:
+        plan.pop("outcomes", None)
+    if plan.get("regression_target") not in numeric:
+        plan.pop("regression_target", None)
     if not plan.get("group") and categorical:
         # pick the categorical column with the fewest levels but >=2
         best = sorted(categorical, key=lambda n: [p["unique"] for p in prof if p["name"] == n][0])[0]

@@ -5,6 +5,17 @@ description: Run an end-to-end research data analysis as one auditable pipeline 
 
 # Multi-step Research Analysis Pipeline
 
+## Quick start (copy-paste)
+
+> 以下命令在技能目录内执行（技能挂载在 `/skills/weekly-skill`）。若你的技能目录不同，把第一行 `cd` 换成实际路径。
+
+```bash
+cd /skills/weekly-skill
+python3 scripts/case_probe.py --case /input/case.json --input-dir /input
+python3 scripts/pipeline.py --case /input/case.json --out /app/output
+python3 scripts/verify_contract.py --case /input/case.json --result /app/output/result.json
+```
+
 One command runs five recorded stages. Every stage states its inputs, rules, outputs and failure status; the report is assembled from the stage artifacts, never from memory.
 
 ## Non-negotiable rules
@@ -19,6 +30,8 @@ One command runs five recorded stages. Every stage states its inputs, rules, out
 6. **Contract first.** `result.json` carries the exact `case_id` and every `output_contract` field (map each declared field to the artifact that satisfies it).
 7. **Budget**: <=64 model requests, 900 s. Run the pipeline once, read the JSON, fix inputs, rerun only if needed.
 8. **Honesty**: partial stages stay `partial`/`failed`; never claim a figure, test or check you did not run.
+
+> `config/pipeline_plan.json` 只是模板：只有案例明确给出分析/图表要求时才复制到 `/app/work/pipeline_plan.json` 填写并传入；否则省略 `--plan`。引擎会校验并忽略不适用于当前数据的字段。
 
 ## Procedure
 
@@ -38,7 +51,7 @@ If omitted, every stage infers its own plan and records it.
 
 ### Step 3 - Run all stages
 ```bash
-python3 scripts/pipeline.py --case /input/case.json --out /app/output --plan config/pipeline_plan.json
+python3 scripts/pipeline.py --case /input/case.json --out /app/output
 ```
 Writes `data_inventory.json`, `clean/`, `stats/`, `figures/`, `report.md`, `result.json`. Expected stdout lists every stage with its status.
 
